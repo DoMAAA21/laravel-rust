@@ -1,57 +1,4 @@
 services:
-  app:
-    build: .
-    init: true
-    restart: unless-stopped
-    stop_grace_period: 25s
-    ports:
-      - "${APP_PORT:-8000}:8000"
-    env_file:
-      - .env
-    environment:
-      APP_ENV: ${APP_ENV:-local}
-      APP_DEBUG: ${APP_DEBUG:-true}
-      APP_URL: ${APP_URL:-http://localhost:8000}
-      SERVER_HOST: 0.0.0.0
-      SERVER_PORT: 8000
-      DB_CONNECTION: postgres
-      DATABASE_URL: postgres://${POSTGRES_USER:-laravel}:${POSTGRES_PASSWORD:-secret}@postgres:5432/${POSTGRES_DB:-laravel}
-      RUN_MIGRATIONS: "true"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    volumes:
-      - app_storage:/app/storage
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
-
-  queue:
-    build: .
-    init: true
-    restart: unless-stopped
-    command: ["./laravel-rust", "queue:work"]
-    env_file:
-      - .env
-    environment:
-      APP_ENV: ${APP_ENV:-local}
-      APP_DEBUG: ${APP_DEBUG:-true}
-      APP_URL: ${APP_URL:-http://localhost:8000}
-      SERVER_HOST: 0.0.0.0
-      DB_CONNECTION: postgres
-      DATABASE_URL: postgres://${POSTGRES_USER:-laravel}:${POSTGRES_PASSWORD:-secret}@postgres:5432/${POSTGRES_DB:-laravel}
-      RUN_MIGRATIONS: "false"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      app:
-        condition: service_healthy
-    volumes:
-      - app_storage:/app/storage
-
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -71,4 +18,3 @@ services:
 
 volumes:
   postgres_data:
-  app_storage:
